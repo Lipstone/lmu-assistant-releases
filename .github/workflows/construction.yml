@@ -2,7 +2,8 @@ name: Construction et publication
 
 # Le code de LMU Assistant est dans le dépôt privé Lipstone/lmu-assistant, où les minutes Actions sont limitées
 # (Windows compte double ; épuisées le 21/11/2026). Sur ce dépôt public elles sont gratuites : ce workflow regarde
-# toutes les 15 minutes si main a une nouvelle version, et alors la récupère, la teste, construit l'exe et
+# dès qu'une fusion arrive sur main (signal du dépôt privé), et aussi toutes les 15 minutes, si main a une nouvelle
+# version ; alors il la récupère, la teste, construit l'exe et
 # l'installateur, et publie la release v<version> ici, où l'appli la lit (Réglages → Mises à jour).
 #
 # Secret SOURCE_TOKEN (Settings → Secrets and variables → Actions) : jeton fine-grained limité à lmu-assistant,
@@ -13,8 +14,10 @@ name: Construction et publication
 # correction, une nouvelle fusion sur main donne une nouvelle version ; sinon Actions → « Construction et
 # publication » → Run workflow relance celle de main.
 on:
+  repository_dispatch:  # signal envoyé par le dépôt privé à chaque fusion sur main : release sans attendre
+    types: [main]
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7,22,37,52 * * * *"  # filet de sécurité si le signal se perd
   workflow_dispatch:
 
 concurrency:
